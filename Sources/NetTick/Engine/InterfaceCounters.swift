@@ -49,17 +49,30 @@ func interfaceName(_ index: Int) -> String {
     InterfaceNameCache.shared.name(index)
 }
 
+/// 每条新连接都要查一次，所以查不到的不能每次都现查：if_indextoname 每调一次都用 getifaddrs 把全部网卡
+/// （本机 30 多块）读一遍，而还没选定网卡的连接序号是 0，永远查不到。2026-12-08 iPhone 镜像连不上手机、
+/// 每秒新建上万条连接，每条现查一次，采集队列跟不上，回调积压到 2.9 GB、CPU 100% 以上持续十来分钟。
+/// 现在序号 0 直接返回空；别的查不到时整张表最多每秒重读一次（虚拟网卡稍后才建出来也认得到）。
 private final class InterfaceNameCache {
     static let shared = InterfaceNameCache()
     private var cache: [Int: String] = [:]
+    private var lastReload = Date.distantPast
     private let lock = NSLock()
 
     func name(_ index: Int) -> String {
+        guard index > 0 else { return "" }
         lock.lock(); defer { lock.unlock() }
         if let n = cache[index] { return n }
-        var buf = [CChar](repeating: 0, count: Int(IF_NAMESIZE) + 1)
-        let n = if_indextoname(UInt32(index), &buf) != nil ? String(cString: buf) : ""
-        if !n.isEmpty { cache[index] = n }   // 拿不到的不缓存：虚拟网卡可能稍后才建出来
-        return n
+        let now = Date()
+        guard now.timeIntervalSince(lastReload) >= 1 else { return "" }
+        lastReload = now
+        guard let list = if_nameindex() else { return "" }
+        defer { if_freenameindex(list) }
+        var p = list
+        while p.pointee.if_index != 0 {
+            if let c = p.pointee.if_name { cache[Int(p.pointee.if_index)] = String(cString: c) }
+            p = p.advanced(by: 1)
+        }
+        return cache[index] ?? ""
     }
 }
