@@ -1,11 +1,17 @@
 import AppKit
+import CryptoKit
 import Security
 import SwiftUI
 import UserNotifications
 
 /// 从 GitHub Releases 检查并自动安装新版本（照 TabFlick 的更新器）：
-/// 找当前架构的 DMG → 下载并核对字节数 → 挂载 → 核对包里的 App（bundle id、版本号、同一张证书签的）
+/// 找当前架构的 DMG → 下载并核对字节数、SHA-256 → 挂载 → 核对包里的 App（bundle id、版本号、同一张证书签的）
 /// → 退出 → 外部脚本等旧进程真退出后整体换掉 Contents → 重新打开。
+///
+/// 版本信息先读 latest.json（照 PasteMemo）：发版脚本把它和 DMG 一起传到 Release，从 github.com 的
+/// `releases/latest/download/` 取。不走 api.github.com：不登录时每个出口 IP 每小时只给 60 次，走代理时
+/// 一个节点很多人共用，额度经常是用完的（2026-12-14 实测代理出口剩 0 次，关于页「检查失败」，GitHub 返回 403）。
+/// 取不到 latest.json（0.2.6 以前发的版本没有）才退回 API。
 ///
 /// 怎么提醒：自动检查（每天一次）发现新版本只发系统通知，同一版只发一次；点通知打开「关于」页，
 /// 那里的「更新到 x.y.z」才弹更新窗口（UpdateDialog：写着更新内容，立即更新，装完自动重启）。
@@ -36,6 +42,8 @@ final class UpdateChecker: ObservableObject {
         /// 当前架构的 DMG；这一版漏传了就是 nil，只能去发布页手动下载
         let assetURL: URL?
         let assetSize: Int64
+        /// latest.json 里写的 DMG 的 SHA-256（小写十六进制）；退回 API 取的没有，只核对字节数
+        var sha256: String? = nil
     }
 
     enum Status: Equatable {
@@ -153,6 +161,62 @@ final class UpdateChecker: ObservableObject {
     }
 
     private func fetchLatest() async -> FetchResult {
+        let feed = await fetchFeed()
+        guard case .failure(let reason) = feed else { return feed }
+        log("latest.json 取不到（\(reason)），改查 GitHub API")
+        return await fetchFromAPI()
+    }
+
+    /// 资产名形如 NetTick-0.2.0-arm64.dmg，latest.json 里也按这个名字分架构
+    private static var arch: String {
+        #if arch(arm64)
+        return "arm64"
+        #else
+        return "x86_64"
+        #endif
+    }
+
+    /// 开发用：`--debug-feed <地址>` 换成本机起的假 latest.json，验证检查、下载、校验不用发版
+    private static var feedURL: URL {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "--debug-feed"), i + 1 < args.count, let url = URL(string: args[i + 1]) { return url }
+        return URL(string: "https://github.com/\(repo)/releases/latest/download/latest.json")!
+    }
+
+    /// scripts/release.sh 生成的 latest.json
+    private struct Feed: Decodable {
+        struct Asset: Decodable {
+            let url: URL
+            let size: Int64
+            let sha256: String
+        }
+        let version: String
+        let notes: String
+        let assets: [String: Asset]
+    }
+
+    private func fetchFeed() async -> FetchResult {
+        var request = URLRequest(url: Self.feedURL)
+        request.timeoutInterval = 15
+        // 刚发的版本要马上查得到，别用本地缓存的旧文件
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+            guard code == 200 else { return .failure("返回 \(code)") }
+            let feed = try JSONDecoder().decode(Feed.self, from: data)
+            let asset = feed.assets[Self.arch]
+            return .success(Release(version: feed.version,
+                                    notes: feed.notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                                    assetURL: asset?.url,
+                                    assetSize: asset?.size ?? 0,
+                                    sha256: asset?.sha256.lowercased()))
+        } catch {
+            return .failure(error.localizedDescription)
+        }
+    }
+
+    private func fetchFromAPI() async -> FetchResult {
         var request = URLRequest(url: URL(string: "https://api.github.com/repos/\(Self.repo)/releases/latest")!)
         request.timeoutInterval = 15
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
@@ -161,20 +225,14 @@ final class UpdateChecker: ObservableObject {
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             // 一个 release 都还没发时返回 404，不算错
             if code == 404 { return .success(Release(version: "0.0.0", notes: "", assetURL: nil, assetSize: 0)) }
-            guard code == 200 else { return .failure("GitHub 返回 \(code)") }
+            // 403 多半是不登录的额度（每个出口 IP 每小时 60 次）用完了
+            guard code == 200 else { return .failure(code == 403 ? "GitHub 访问次数超限，过一会儿再试" : "GitHub 返回 \(code)") }
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let tag = json["tag_name"] as? String else { return .failure("发布信息读不出来") }
             let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-
-            // 资产名形如 NetTick-0.2.0-arm64.dmg
-            #if arch(arm64)
-            let arch = "arm64"
-            #else
-            let arch = "x86_64"
-            #endif
             let asset = (json["assets"] as? [[String: Any]])?.first {
                 let name = $0["name"] as? String ?? ""
-                return name.contains(arch) && name.hasSuffix(".dmg")
+                return name.contains(Self.arch) && name.hasSuffix(".dmg")
             }
             return .success(Release(version: version,
                                     notes: (json["body"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines),
@@ -212,6 +270,7 @@ final class UpdateChecker: ObservableObject {
         downloadCancelled = false
         let delegate = DownloadDelegate(
             expectedSize: release.assetSize,
+            expectedSHA256: release.sha256,
             onProgress: { [weak self] p in Task { @MainActor in self?.downloadProgress = p } },
             onFinish: { [weak self] r in Task { @MainActor in self?.downloadFinished(r, version: release.version) } }
         )
@@ -510,13 +569,16 @@ private enum DownloadResult {
 /// URLSession 的回调不在主线程，单独一个类接住，回主线程只传数据
 private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate {
     private let expectedSize: Int64
+    private let expectedSHA256: String?
     private let onProgress: (Double) -> Void
     private let onFinish: (DownloadResult) -> Void
     /// 成功路径回调过了，didCompleteWithError 的 nil 不再回调
     private var finished = false
 
-    init(expectedSize: Int64, onProgress: @escaping (Double) -> Void, onFinish: @escaping (DownloadResult) -> Void) {
+    init(expectedSize: Int64, expectedSHA256: String?,
+         onProgress: @escaping (Double) -> Void, onFinish: @escaping (DownloadResult) -> Void) {
         self.expectedSize = expectedSize
+        self.expectedSHA256 = expectedSHA256
         self.onProgress = onProgress
         self.onFinish = onFinish
     }
@@ -542,6 +604,15 @@ private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate {
             try? FileManager.default.removeItem(at: dest)
             onFinish(.failure("下载不完整（\(size) / \(expectedSize) 字节）"))
             return
+        }
+        if let expectedSHA256, !expectedSHA256.isEmpty {
+            let actual = (try? Data(contentsOf: dest, options: .mappedIfSafe))
+                .map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
+            guard actual == expectedSHA256 else {
+                try? FileManager.default.removeItem(at: dest)
+                onFinish(.failure("更新包的 SHA-256 和发布信息里的对不上"))
+                return
+            }
         }
         onFinish(.success(dest))
     }

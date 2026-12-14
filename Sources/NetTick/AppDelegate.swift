@@ -71,6 +71,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 UpdateChecker.shared.debugInstall(dmg: args[i + 1], version: args[i + 2])
             }
         }
+        // `--debug-feed <地址>`（见 UpdateChecker.feedURL）：启动后按手动检查走一遍，配 `--debug-open about` 看更新窗口
+        if args.contains("--debug-feed") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { UpdateChecker.shared.check(userInitiated: true) }
+            // 再加 `--debug-install`：查到以后直接走「立即更新」（下载、校验、安装、重启），不用点按钮
+            if args.contains("--debug-install") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 8) { UpdateChecker.shared.installNow() }
+            }
+        }
         guard let i = args.firstIndex(of: "--debug-open"), i + 1 < args.count else { return }
         let what = args[i + 1]
         if let page = MainPage(arg: what) {

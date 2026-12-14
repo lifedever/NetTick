@@ -50,17 +50,29 @@ diskutil eject "$MNT" >/dev/null 2>&1 || hdiutil detach "$MNT" -quiet
 [ "$OK" = 1 ] || fail "DMG 里的 NetTick.app 不对"
 echo "  ${VERSION}，$(uname -m)，签名 ${CERT}，DMG 正常"
 
-NOTES="$(mktemp)"
-trap 'rm -f "$NOTES"' EXIT
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+NOTES="$WORK/notes.md"
 if [ -n "$NOTES_FILE" ]; then
     cp "$NOTES_FILE" "$NOTES"
 else
     git log --format='- %s' ${PREV:+"$PREV"..HEAD} > "$NOTES"
 fi
 
+# App 检查更新读的版本信息（UpdateChecker.fetchFeed），和 DMG 一起传：从 github.com 的
+# releases/latest/download/latest.json 取，不占 api.github.com 每个出口 IP 每小时 60 次的额度。
+# 文件名就是资产名，别改
+FEED="$WORK/latest.json"
+ARCH="$(uname -m)"
+jq -n --arg version "$VERSION" --rawfile notes "$NOTES" --arg arch "$ARCH" \
+    --arg url "https://github.com/$REPO/releases/download/$TAG/$(basename "$DMG")" \
+    --argjson size "$(stat -f%z "$DMG")" --arg sha256 "$(shasum -a 256 "$DMG" | cut -d' ' -f1)" \
+    '{version: $version, notes: $notes, assets: {($arch): {url: $url, size: $size, sha256: $sha256}}}' > "$FEED"
+jq -e --arg v "$VERSION" '.version == $v and (.assets | length) == 1' "$FEED" >/dev/null || fail "latest.json 不对"
+
 echo "▸ 打 tag ${TAG}，推送，建 Release…"
 git tag -a "$TAG" -m "$TAG"
 git push origin main
 git push origin "$TAG"
-gh release create "$TAG" "$DMG" --repo "$REPO" --title "$TAG" --notes-file "$NOTES"
+gh release create "$TAG" "$DMG" "$FEED" --repo "$REPO" --title "$TAG" --notes-file "$NOTES"
 echo "✅ 已发布 https://github.com/$REPO/releases/tag/$TAG"
