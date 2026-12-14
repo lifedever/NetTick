@@ -196,7 +196,7 @@ struct CurveView: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 7)) { _ in
-                AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute())
+                AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))   // 默认的 .minute() 不补零，9 分显示成「12:9」
             }
         }
         .chartOverlay { proxy in
