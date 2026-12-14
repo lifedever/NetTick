@@ -3,10 +3,9 @@
 #
 #   ./scripts/build-app.sh             # 版本号取最近的 git tag，没有就 0.1.0；NETTICK_VERSION=x.y.z 可指定
 #   ./scripts/build-app.sh --install   # 构建后替换 /Applications/NetTick.app 并启动
-#   ./scripts/build-app.sh --dmg       # 另打 DMG（发版用，见 scripts/release.sh）
+#   ./scripts/build-app.sh --dmg       # 另打 DMG（本机测试更新用；发版的 DMG 由 release.sh 公证后再打）
 #
-# 产物：build/NetTick.app，加 --dmg 时还有 build/NetTick-<版本>-<架构>.dmg
-# （DMG 的名字是和 App 里自动更新的约定：按名字里的架构找包，改名 = 已装的版本找不到更新）
+# 产物：build/NetTick.app，加 --dmg 时还有 build/NetTick-<版本>-<架构>.dmg（scripts/make-dmg.sh）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -21,13 +20,22 @@ APP="$ROOT/build/NetTick.app"
 rm -rf "$ROOT/build"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-# 固定的本机证书：通知、登录项这些按签名认 App，ad-hoc 签名每次构建都像换了个 App
-DEV_CERT="NetTick Dev"
-if security find-identity -p codesigning 2>/dev/null | grep -q "$DEV_CERT"; then
-    SIGN_ID="$DEV_CERT"
+# 签名：钥匙串里有 Developer ID Application（团队 8KAH2JNPQ2）就用它。本机测试装的包和发出去的包必须是同一张证书：
+# App 里的更新器只装和当前版本同一张证书签的包。0.2.6 及以前用的是本机自建证书「NetTick Dev」，
+# 那些版本没法自动更新到 Developer ID 签的版本，要手动装一次。
+# 没有这张证书（别人从源码构建）退回 ad-hoc：能跑，但通知、登录项每次构建都像换了个 App。
+# 都开强化运行时（公证要求）；dlopen 系统的私有框架 NetworkStatistics 不需要额外的 entitlements。
+TEAM_ID="8KAH2JNPQ2"
+# awk 读完全部输出（不提前 exit）：开着 pipefail，提前退出时 security 还在写会被 SIGPIPE，整条判失败
+SIGN_ID="$(security find-identity -v -p codesigning | awk -v t="($TEAM_ID)\"" '!found && index($0, "\"Developer ID Application: ") && index($0, t) {print $2; found = 1}')"
+if [ -n "$SIGN_ID" ]; then
+    SIGN_NAME="Developer ID"
+    SIGN_ARGS=(--options runtime --timestamp)   # 公证要求带苹果的时间戳（要联网）
 else
     SIGN_ID="-"
-    echo "▸ 没找到证书「${DEV_CERT}」，先用 ad-hoc 签名（跑 scripts/setup-dev-cert.sh 生成）"
+    SIGN_NAME="ad-hoc"
+    SIGN_ARGS=(--options runtime)
+    echo "▸ 钥匙串里没有 Developer ID Application 证书（团队 ${TEAM_ID}），用 ad-hoc 签名"
 fi
 
 [ -f assets/NetTick.icns ] || ./scripts/make-icon.sh
@@ -56,20 +64,12 @@ shopt -s nullglob
 for bundle in "$BIN_DIR"/*.bundle; do cp -R "$bundle" "$APP/Contents/Resources/"; done
 shopt -u nullglob
 
-codesign --force --deep --sign "$SIGN_ID" "$APP"
-codesign --verify --strict "$APP" && echo "  签名校验通过（${SIGN_ID}）"
+# 包里只有一个可执行文件，不用 --deep
+codesign --force "${SIGN_ARGS[@]}" --sign "$SIGN_ID" "$APP"
+codesign --verify --strict "$APP" && echo "  签名校验通过（${SIGN_NAME}，强化运行时）"
 
 if [[ " $* " == *" --dmg "* ]]; then
-    echo "▸ 打包 DMG…"
-    DMG="$ROOT/build/NetTick-$VERSION-$ARCH.dmg"
-    STAGE="$ROOT/build/dmg-stage"
-    rm -rf "$STAGE"
-    mkdir -p "$STAGE"
-    ditto "$APP" "$STAGE/NetTick.app"
-    ln -s /Applications "$STAGE/Applications"
-    hdiutil create -volname "NetTick $VERSION" -srcfolder "$STAGE" -ov -format UDZO -quiet "$DMG"
-    rm -rf "$STAGE"
-    echo "  ${DMG}（$(du -h "$DMG" | cut -f1)）"
+    ./scripts/make-dmg.sh "$VERSION" "$SIGN_ID"
 fi
 
 if [[ " $* " == *" --install "* ]]; then

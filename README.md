@@ -51,15 +51,14 @@
 
 从 [Releases](https://github.com/lifedever/NetTick/releases/latest) 下载 `NetTick-版本号-arm64.dmg`，把 NetTick 拖进「应用程序」。
 
-App 没有公证，第一次打开会被系统拦下，到「系统设置 → 隐私与安全性」里点「仍要打开」。
+App 用 Developer ID 签名并经过苹果公证，下载后可以直接打开。0.2.6 及以前的版本签名不同，没法自动更新到之后的版本，要从 Releases 手动下载安装一次。
 
 需要 macOS 14 或更新的系统、Apple 芯片的 Mac。
 
 ## 从源码构建
 
 ```bash
-./scripts/setup-dev-cert.sh       # 生成本机签名证书：通知、登录项按签名认 App，每次构建签名不变
-./scripts/build-app.sh --install  # 构建并装到 /Applications
+./scripts/build-app.sh --install  # 构建并装到 /Applications（钥匙串里没有作者的 Developer ID 证书时用 ad-hoc 签名）
 ```
 
 ## 赞助
