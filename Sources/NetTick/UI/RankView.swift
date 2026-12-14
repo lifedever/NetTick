@@ -55,6 +55,12 @@ enum Period: Hashable {
 final class RankModel: ObservableObject {
     enum SortKey { case rx, tx, total }
 
+    /// 点表头选的排序；nil 是默认（查询给的顺序：按合计从大到小，表头不标箭头）
+    struct Sort: Equatable {
+        var key: SortKey
+        var ascending: Bool
+    }
+
     struct Detail {
         var key: String
         var bars: [(label: String, bytes: Bytes)] = []
@@ -66,7 +72,7 @@ final class RankModel: ObservableObject {
     @Published private(set) var rows: [AppTotal] = []
     @Published private(set) var firstDay: String?
     @Published var selected: String? { didSet { if selected != oldValue { loadDetail() } } }
-    @Published var sort: SortKey = .total
+    @Published private(set) var sort: Sort?
     @Published private(set) var detail: Detail?
     private(set) var loaded = false
 
@@ -79,15 +85,37 @@ final class RankModel: ObservableObject {
            let p = Period.presets.first(where: { "\($0)" == args[i + 1] }) {
             period = p
         }
+        // 开发用：`--debug-sort rx,rx` 按顺序点表头（rx / tx / total），截图核对排序状态
+        if let i = args.firstIndex(of: "--debug-sort"), i + 1 < args.count {
+            for name in args[i + 1].split(separator: ",") {
+                switch name {
+                case "rx": toggleSort(.rx)
+                case "tx": toggleSort(.tx)
+                case "total": toggleSort(.total)
+                default: break
+                }
+            }
+        }
     }
 
     var sorted: [AppTotal] {
-        rows.sorted {
-            switch sort {
-            case .rx: return $0.bytes.rx > $1.bytes.rx
-            case .tx: return $0.bytes.tx > $1.bytes.tx
-            case .total: return $0.bytes.total > $1.bytes.total
-            }
+        guard let sort else { return rows }
+        let value: (AppTotal) -> UInt64
+        switch sort.key {
+        case .rx: value = { $0.bytes.rx }
+        case .tx: value = { $0.bytes.tx }
+        case .total: value = { $0.bytes.total }
+        }
+        // 一样大的保持查询给的先后（sorted 是稳定排序）
+        return rows.sorted { sort.ascending ? value($0) < value($1) : value($0) > value($1) }
+    }
+
+    /// 点同一列表头依次是：从大到小 → 从小到大 → 恢复默认；点别的列从「从大到小」开始
+    func toggleSort(_ key: SortKey) {
+        switch sort {
+        case let s? where s.key == key && !s.ascending: sort = Sort(key: key, ascending: true)
+        case let s? where s.key == key: sort = nil
+        default: sort = Sort(key: key, ascending: false)
         }
     }
 
@@ -242,8 +270,10 @@ struct RankView: View {
     }
 
     private func header(_ title: String, _ key: RankModel.SortKey) -> some View {
-        Button { model.sort = key } label: {
-            Text(model.sort == key ? "\(title) ↓" : title)
+        var arrow = ""
+        if let s = model.sort, s.key == key { arrow = s.ascending ? " ↑" : " ↓" }
+        return Button { model.toggleSort(key) } label: {
+            Text(title + arrow)
         }
         .buttonStyle(.plain)
     }
