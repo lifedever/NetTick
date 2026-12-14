@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetTick — Network monitor for the macOS menu bar</title>
+<meta name="description" content="NetTick shows live upload and download speeds in the menu bar and records how much data each app uses every day. Free and open source, for Macs with Apple silicon.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<link rel="canonical" href="https://www.lifedever.com/NetTick/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://www.lifedever.com/NetTick/">
+<link rel="alternate" hreflang="en" href="https://www.lifedever.com/NetTick/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/NetTick/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NetTick — Network monitor for the macOS menu bar">
+<meta property="og:description" content="NetTick shows live upload and download speeds in the menu bar and records how much data each app uses every day. Free and open source, for Macs with Apple silicon.">
+<meta property="og:url" content="https://www.lifedever.com/NetTick/en/">
+<meta property="og:image" content="https://www.lifedever.com/NetTick/images/og.jpg">
+<link rel="stylesheet" href="../assets/site.css">
+<script>
+  // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关
+  if (!Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')) document.documentElement.classList.add('no-popover');
+</script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../en/">
+      <img src="../images/icon.svg" alt="" width="28" height="28">
+      NetTick
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/lifedever/NetTick">GitHub</a></li>
+        <li class="nav-sponsor"><a href="https://www.lifedever.com">Sponsor</a></li>
+      </ul>
+      <div class="lang-switch">
+      <button type="button" class="nav-lang" popovertarget="lang-menu" aria-controls="lang-menu" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="nav-lang-text">English</span><span class="nav-lang-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <ul id="lang-menu" class="lang-menu" popover="auto"><li><a href="../" hreflang="zh-CN" lang="zh-CN" data-lang-switch="zh-CN"><span>简体中文</span></a></li><li><a href="../en/" hreflang="en" lang="en" data-lang-switch="en" aria-current="page"><span>English</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></a></li></ul>
+    </div>
+    </nav>
+    <a class="btn btn-primary header-download" href="#download">Download</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <img class="hero-icon" src="../images/icon.svg" alt="" width="88" height="88">
+      <span class="pill">Free · Open source</span>
+      <h1>Network monitor for the <span class="nowrap">macOS menu bar</span></h1>
+      <p class="lead">Live upload and download speeds in the menu bar, and a daily record of how much data each app uses.</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="https://github.com/lifedever/NetTick/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download NetTick</a>
+        <a class="btn btn-secondary" href="https://github.com/lifedever/NetTick"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>View source</a>
+      </div>
+      <p class="meta"><span data-version="Version {v} · "></span>Apple silicon · macOS 14 or later</p>
+      <p class="wechat-tip" hidden>Downloads don’t work inside WeChat. Tap ··· in the top right and open this page in your browser.</p>
+      <div class="hero-shot">
+        <img src="../images/hero-1000.webp"
+             srcset="../images/hero-1000.webp 1000w, ../images/hero-2000.webp 2000w"
+             sizes="(min-width: 1120px) 1040px, 94vw" width="2000" height="1390" fetchpriority="high"
+             alt="NetTick main window showing traffic by app: today’s download, upload and total for each app, with the selected app’s hourly usage on the right">
+      </div>
+      <ul class="points">
+        <li><strong>Live speed</strong><span>Updates every second</span></li>
+        <li><strong>Per app</strong><span>Helpers count toward the app</span></li>
+        <li><strong>No extra permissions</strong><span>No changes to network settings</span></li>
+        <li><strong>Data stays on your Mac</strong><span>Only update checks go to GitHub</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap feature">
+      <div class="feature-text">
+        <p class="eyebrow">Menu bar and panel</p>
+        <h2>Live speed in the menu bar</h2>
+        <p>Two lines in the menu bar: upload on top, download below. Click to open a panel with the last 60 seconds of speed, the apps using the network right now, and totals and rankings for today, since startup and all time.</p>
+        <ul>
+          <li>“Active now” always shows 3 rows. Apps that stop using the network turn gray and move down.</li>
+          <li>Pin the panel to keep it open when you click elsewhere.</li>
+          <li>Show the menu bar speed with or without arrows.</li>
+        </ul>
+      </div>
+      <div class="board popover-board">
+        <img src="../images/popover-370.webp"
+             srcset="../images/popover-370.webp 370w, ../images/popover-740.webp 740w"
+             sizes="(min-width: 440px) 370px, 84vw" width="740" height="1092" loading="lazy" decoding="async"
+             alt="NetTick menu bar panel: current upload and download speed, a 60-second chart, apps using the network now, and today’s usage by app">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap feature flip">
+      <div class="feature-text">
+        <p class="eyebrow">Traffic by app</p>
+        <h2>How much data each app uses, every day</h2>
+        <p>Choose today, yesterday, the last 7 or 30 days, since startup, all time, or a single day. Select an app to see its hourly or daily usage and its processes on the right.</p>
+        <ul>
+          <li>Click a column header to sort by download, upload or total: largest first, then smallest first, then the default order.</li>
+          <li>System processes and proxy or VPN overhead are grouped as “Other”, so the rows add up to the network interface total.</li>
+          <li>Time after startup when NetTick wasn’t running gets its own row, so the “since startup” total matches the interface counters.</li>
+        </ul>
+      </div>
+      <div class="board">
+        <img src="../images/rank30-1194.webp"
+             srcset="../images/rank30-1194.webp 1194w, ../images/rank30-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="Traffic by app for the last 30 days: download, upload and total for each app, with the selected app’s daily bars on the right">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature">
+      <div class="feature-text">
+        <p class="eyebrow">Speed chart</p>
+        <h2>Speed over the last hour or 24 hours</h2>
+        <p>One line for download and one for upload. Click a point on the chart to list the apps that were using the network at that moment, with their speeds.</p>
+      </div>
+      <div class="board">
+        <img src="../images/curve-1194.webp"
+             srcset="../images/curve-1194.webp 1194w, ../images/curve-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="Speed chart for the last hour, with the apps active at the selected moment listed below">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap feature flip">
+      <div class="feature-text">
+        <p class="eyebrow">Monthly report</p>
+        <h2>Monthly totals and daily usage</h2>
+        <p>The month’s total, a comparison with the same period last month, daily download and upload, and the apps that used the most data. Earlier months are available too.</p>
+      </div>
+      <div class="board">
+        <img src="../images/month-1194.webp"
+             srcset="../images/month-1194.webp 1194w, ../images/month-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="Monthly report: the month’s total, download and upload, daily bars, and the apps that used the most data">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">More</p>
+        <h2>Also included</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <h3>Notifications for new programs</h3>
+          <p>A notification the first time a program connects to the network. Nothing is blocked. Can be turned off in Settings.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
+          <h3>No double counting with proxies</h3>
+          <p>Total speed only counts physical network interfaces, so a proxy in TUN mode isn’t counted twice.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Since startup and all time</h3>
+          <p>“Since startup” uses the interface counters since boot. “All time” starts from NetTick’s first run.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg></div>
+          <h3>Open at login</h3>
+          <p>Turn it on in Settings. Off by default.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg></div>
+          <h3>Automatic updates</h3>
+          <p>Checks once a day and sends a notification when a new version is out. Restarts after updating.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></div>
+          <h3>Reset statistics</h3>
+          <p>Clear all statistics on the Data page in Settings and start again from zero.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap faq">
+      <h2>FAQ</h2>
+      <details>
+        <summary>Is the interface available in English?</summary>
+        <div class="answer"><p>Not yet. The app’s interface is in Chinese.</p></div>
+      </details>
+      <details>
+        <summary>What permissions does it need?</summary>
+        <div class="answer"><p>No extra permissions. Per-app statistics come from the system’s NetworkStatistics framework, and total speed comes from the network interface counters. If you turn on notifications for new programs, macOS asks for notification permission once.</p></div>
+      </details>
+      <details>
+        <summary>Are the numbers accurate with a proxy or VPN?</summary>
+        <div class="answer"><p>Total speed only counts physical network interfaces, so a proxy in TUN mode isn’t counted twice. Traffic is still recorded per app; the extra traffic from proxy and VPN encryption goes into “Other”.</p></div>
+      </details>
+      <details>
+        <summary>What is “Other”?</summary>
+        <div class="answer"><p>The interface total minus what was recorded for individual apps: mostly processes running under system accounts (such as software updates) and the extra traffic from proxy and VPN encryption. macOS doesn’t give regular apps connection details for those processes, so they can’t be broken down further.</p></div>
+      </details>
+      <details>
+        <summary>Where is my data stored? Is anything uploaded?</summary>
+        <div class="answer"><p>Only on your Mac: <code>~/Library/Application Support/com.lifedever.NetTick/nettick.sqlite</code>.</p><p>NetTick only connects to GitHub to check for updates and never uploads any data.</p></div>
+      </details>
+      <details>
+        <summary>Does it support Intel Macs?</summary>
+        <div class="answer"><p>Only an Apple silicon build is available. It requires macOS 14 or later.</p></div>
+      </details>
+      <details>
+        <summary>Why can’t 0.2.6 or earlier update automatically?</summary>
+        <div class="answer"><p>Version 0.2.7 switched to a new signing certificate, and the updater in older versions doesn’t accept packages signed with it. Download and install the new version from this page once. Automatic updates work as usual after that.</p></div>
+      </details>
+      <details>
+        <summary>How do I uninstall it?</summary>
+        <div class="answer"><p>Quit NetTick and move it from Applications to the Trash. Statistics are stored in <code>~/Library/Application Support/com.lifedever.NetTick/</code>. Delete that folder too if you no longer need them.</p></div>
+      </details>
+      <details>
+        <summary>Is it free?</summary>
+        <div class="answer"><p>Yes. The source code is on <a href="https://github.com/lifedever/NetTick">GitHub</a> under the MIT license.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <h2>Download NetTick</h2>
+      <p class="lead">Free and open source. For Macs with Apple silicon running macOS 14 or later. The interface is in Chinese.</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="https://github.com/lifedever/NetTick/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download NetTick</a>
+      </div>
+      <p class="meta"><span data-version="Version {v} · "></span>Apple silicon · macOS 14 or later</p>
+      <p class="wechat-tip" hidden>Downloads don’t work inside WeChat. Tap ··· in the top right and open this page in your browser.</p>
+      <p class="install-hint">Open the DMG and drag NetTick to the Applications folder. <a href="https://github.com/lifedever/NetTick/releases">All versions</a></p>
+      <div class="sponsor">
+        <p>If NetTick is useful to you, you can support the author.</p>
+        <a href="https://www.lifedever.com"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.1 1.8-2 3.3-3.1 5.4-3.1 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21Z"/></svg>Sponsor</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 lifedever · MIT License</span>
+    <nav aria-label="Footer">
+      <a href="https://github.com/lifedever/NetTick">GitHub</a>
+      <a href="https://github.com/lifedever/NetTick/releases">All versions</a>
+      <a href="https://www.lifedever.com">Sponsor</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetTick — macOS 菜单栏流量监控</title>
+<meta name="description" content="NetTick 在菜单栏显示实时的上传、下载速率，并按 App 记录每天的流量。免费、开源，适用于 Apple 芯片的 Mac。">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="canonical" href="https://www.lifedever.com/NetTick/">
+<link rel="alternate" hreflang="zh-CN" href="https://www.lifedever.com/NetTick/">
+<link rel="alternate" hreflang="en" href="https://www.lifedever.com/NetTick/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.lifedever.com/NetTick/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NetTick — macOS 菜单栏流量监控">
+<meta property="og:description" content="NetTick 在菜单栏显示实时的上传、下载速率，并按 App 记录每天的流量。免费、开源，适用于 Apple 芯片的 Mac。">
+<meta property="og:url" content="https://www.lifedever.com/NetTick/">
+<meta property="og:image" content="https://www.lifedever.com/NetTick/images/og.jpg">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+  // 不支持 popover 的浏览器（旧版微信内置浏览器等）：语言下拉由 site.js 自己开关
+  if (!Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')) document.documentElement.classList.add('no-popover');
+</script>
+<script>
+  try {
+    var chosen = localStorage.getItem('nettick-lang');
+    var zh = (navigator.languages || [navigator.language]).some(function (l) { return /^zh\b/i.test(l); });
+    if (!chosen && !zh && !/bot|crawl|spider/i.test(navigator.userAgent)) location.replace('en/' + location.hash);
+  } catch (e) {}
+</script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <img src="images/icon.svg" alt="" width="28" height="28">
+      NetTick
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <ul class="nav-links">
+        <li><a href="#features">功能</a></li>
+        <li><a href="#faq">常见问题</a></li>
+        <li><a href="https://github.com/lifedever/NetTick">GitHub</a></li>
+        <li class="nav-sponsor"><a href="https://www.lifedever.com">赞助</a></li>
+      </ul>
+      <div class="lang-switch">
+      <button type="button" class="nav-lang" popovertarget="lang-menu" aria-controls="lang-menu" aria-expanded="false" aria-label="语言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg><span class="nav-lang-text">简体中文</span><span class="nav-lang-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+      <ul id="lang-menu" class="lang-menu" popover="auto"><li><a href="./" hreflang="zh-CN" lang="zh-CN" data-lang-switch="zh-CN" aria-current="page"><span>简体中文</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></a></li><li><a href="en/" hreflang="en" lang="en" data-lang-switch="en"><span>English</span></a></li></ul>
+    </div>
+    </nav>
+    <a class="btn btn-primary header-download" href="#download">下载</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <img class="hero-icon" src="images/icon.svg" alt="" width="88" height="88">
+      <span class="pill">免费 · 开源</span>
+      <h1>macOS <span class="nowrap">菜单栏流量监控</span></h1>
+      <p class="lead">在菜单栏显示实时的上传、下载速率，并按 App 记录每天的流量。</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="https://github.com/lifedever/NetTick/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下载 NetTick</a>
+        <a class="btn btn-secondary" href="https://github.com/lifedever/NetTick"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>查看源码</a>
+      </div>
+      <p class="meta"><span data-version="版本 {v} · "></span>Apple 芯片 · macOS 14 及以上</p>
+      <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
+      <div class="hero-shot">
+        <img src="images/hero-1000.webp"
+             srcset="images/hero-1000.webp 1000w, images/hero-2000.webp 2000w"
+             sizes="(min-width: 1120px) 1040px, 94vw" width="2000" height="1390" fetchpriority="high"
+             alt="NetTick 主窗口的流量排行：今天各 App 的下载、上传和合计，右侧是选中 App 每小时的流量">
+      </div>
+      <ul class="points">
+        <li><strong>实时速率</strong><span>每秒刷新</span></li>
+        <li><strong>按 App 统计</strong><span>Helper 进程计入所属 App</span></li>
+        <li><strong>不需要额外权限</strong><span>不修改网络设置</span></li>
+        <li><strong>数据只在本机</strong><span>只在检查更新时访问 GitHub</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap feature">
+      <div class="feature-text">
+        <p class="eyebrow">菜单栏和面板</p>
+        <h2>菜单栏上的实时速率</h2>
+        <p>菜单栏分两行，上面是上传，下面是下载。点击打开面板，可以看到最近 60 秒的速率、正在用网的 App，以及今天、开机以来、全部的合计和排行。</p>
+        <ul>
+          <li>「正在用网」固定显示 3 行，停止用网的 App 变灰并移到下方。</li>
+          <li>面板可以固定，点击别处时不收起。</li>
+          <li>菜单栏的速率可以显示或隐藏箭头。</li>
+        </ul>
+      </div>
+      <div class="board popover-board">
+        <img src="images/popover-370.webp"
+             srcset="images/popover-370.webp 370w, images/popover-740.webp 740w"
+             sizes="(min-width: 440px) 370px, 84vw" width="740" height="1092" loading="lazy" decoding="async"
+             alt="NetTick 的菜单栏面板：当前的上传和下载速率、最近 60 秒的曲线、正在用网的 App、今天各 App 的流量">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap feature flip">
+      <div class="feature-text">
+        <p class="eyebrow">流量排行</p>
+        <h2>每个 App 每天用了多少流量</h2>
+        <p>时间段可选今天、昨天、近 7 天、近 30 天、开机以来、全部，也可以选某一天。选中一个 App，右侧显示它每小时或每天的流量和各个进程。</p>
+        <ul>
+          <li>点击表头按下载、上传或合计排序，依次切换为从大到小、从小到大、默认顺序。</li>
+          <li>系统进程、代理和 VPN 的开销合并为「其他」，各行相加等于网卡的总量。</li>
+          <li>开机后 NetTick 未运行的时段单独列为一行，「开机以来」的合计与网卡计数一致。</li>
+        </ul>
+      </div>
+      <div class="board">
+        <img src="images/rank30-1194.webp"
+             srcset="images/rank30-1194.webp 1194w, images/rank30-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="流量排行选了近 30 天：各 App 的下载、上传、合计，右侧是选中 App 每天的柱状图">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap feature">
+      <div class="feature-text">
+        <p class="eyebrow">速率曲线</p>
+        <h2>最近 1 小时、24 小时的速率</h2>
+        <p>下载、上传各一条曲线。点击曲线上的某一刻，下方列出那一刻在用网的 App 及各自的速率。</p>
+      </div>
+      <div class="board">
+        <img src="images/curve-1194.webp"
+             srcset="images/curve-1194.webp 1194w, images/curve-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="速率曲线：最近 1 小时的下载和上传曲线，选中的一刻下方列出各 App 的速率">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap feature flip">
+      <div class="feature-text">
+        <p class="eyebrow">月报</p>
+        <h2>每月的合计和每天的流量</h2>
+        <p>包括本月合计、与上月同期的对比、每天的下载和上传，以及用量最多的 App，也可以查看之前的月份。</p>
+      </div>
+      <div class="board">
+        <img src="images/month-1194.webp"
+             srcset="images/month-1194.webp 1194w, images/month-2388.webp 2388w"
+             sizes="(min-width: 1120px) 600px, (min-width: 900px) 55vw, 90vw" width="2388" height="1540" loading="lazy" decoding="async"
+             alt="月报：本月合计、下载和上传，每天的柱状图，以及用量最多的 App">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">其他功能</p>
+        <h2>还有这些</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <h3>新程序第一次联网时通知</h3>
+          <p>只通知，不拦截，可在设置中关闭。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></div>
+          <h3>使用代理时不重复计数</h3>
+          <p>总速率只统计物理网卡，开启 TUN 模式的代理时不会重复计数。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>开机以来和全部</h3>
+          <p>「开机以来」取网卡从开机起的计数，「全部」从第一次运行算起。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg></div>
+          <h3>开机时启动</h3>
+          <p>可在设置中开启，默认关闭。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg></div>
+          <h3>自动更新</h3>
+          <p>每天检查一次，有新版本时发送通知，更新后自动重启。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></div>
+          <h3>清除统计</h3>
+          <p>在设置的「数据」页清除全部统计，从零开始重新统计。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap faq">
+      <h2>常见问题</h2>
+      <details>
+        <summary>需要什么权限？</summary>
+        <div class="answer"><p>不需要额外权限。按 App 的统计来自系统的 NetworkStatistics 框架，总速率来自网卡计数。开启「新程序第一次联网时通知」后，系统会请求一次通知权限。</p></div>
+      </details>
+      <details>
+        <summary>使用代理或 VPN 时，统计准确吗？</summary>
+        <div class="answer"><p>总速率只统计物理网卡，开启 TUN 模式的代理时不会重复计数。各 App 的流量照常按 App 记录，代理和 VPN 加密产生的额外流量计入「其他」。</p></div>
+      </details>
+      <details>
+        <summary>「其他」是什么？</summary>
+        <div class="answer"><p>网卡总量减去各 App 记录到的量，主要是以系统账户运行的进程（如系统更新），以及代理和 VPN 加密产生的额外流量。macOS 不向普通 App 提供这些进程的连接信息，因此无法细分到具体进程。</p></div>
+      </details>
+      <details>
+        <summary>数据存在哪里？会上传吗？</summary>
+        <div class="answer"><p>只存在本机：<code>~/Library/Application Support/com.lifedever.NetTick/nettick.sqlite</code>。</p><p>NetTick 只在检查更新时访问 GitHub，不上传任何数据。</p></div>
+      </details>
+      <details>
+        <summary>支持 Intel 芯片的 Mac 吗？</summary>
+        <div class="answer"><p>目前只提供 Apple 芯片的安装包，需要 macOS 14 及以上。</p></div>
+      </details>
+      <details>
+        <summary>0.2.6 及以前的版本为什么不能自动更新？</summary>
+        <div class="answer"><p>从 0.2.7 起更换了签名证书，旧版本的更新器不接受新证书签名的安装包。从本页下载并安装一次新版本，之后照常自动更新。</p></div>
+      </details>
+      <details>
+        <summary>怎么卸载？</summary>
+        <div class="answer"><p>退出 NetTick，把它从「应用程序」移到废纸篓。统计数据在 <code>~/Library/Application Support/com.lifedever.NetTick/</code>，不再需要时一并删除。</p></div>
+      </details>
+      <details>
+        <summary>收费吗？</summary>
+        <div class="answer"><p>免费，源码在 <a href="https://github.com/lifedever/NetTick">GitHub</a>，采用 MIT 许可。</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <h2>下载 NetTick</h2>
+      <p class="lead">免费、开源。适用于 Apple 芯片的 Mac，需要 macOS 14 及以上。</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="https://github.com/lifedever/NetTick/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>下载 NetTick</a>
+      </div>
+      <p class="meta"><span data-version="版本 {v} · "></span>Apple 芯片 · macOS 14 及以上</p>
+      <p class="wechat-tip" hidden>微信里无法下载安装包，轻点右上角「…」，在浏览器中打开这个页面。</p>
+      <p class="install-hint">打开 DMG，把 NetTick 拖到「应用程序」文件夹。 <a href="https://github.com/lifedever/NetTick/releases">所有版本</a></p>
+      <div class="sponsor">
+        <p>如果 NetTick 对你有用，可以赞助支持作者。</p>
+        <a href="https://www.lifedever.com"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3.1 1.8-2 3.3-3.1 5.4-3.1 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21Z"/></svg>赞助支持</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 lifedever · MIT 许可</span>
+    <nav aria-label="页脚">
+      <a href="https://github.com/lifedever/NetTick">GitHub</a>
+      <a href="https://github.com/lifedever/NetTick/releases">所有版本</a>
+      <a href="https://www.lifedever.com">赞助支持</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
