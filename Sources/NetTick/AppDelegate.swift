@@ -154,6 +154,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UpdateChecker.shared.check(userInitiated: true)
     }
     @objc func openSponsor(_ sender: Any?) { NSWorkspace.shared.open(AppLinks.sponsor) }
+    @objc func openWebsite(_ sender: Any?) { NSWorkspace.shared.open(AppLinks.website) }
 
     func openMain(_ page: MainPage) {
         statusItem.closePopover()

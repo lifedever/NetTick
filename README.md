@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="#安装">🚀 <strong>安装</strong></a> ｜ <a href="https://www.lifedever.com">💖 <strong>赞助</strong></a>
+  <a href="https://www.lifedever.com/NetTick/">🌐 <strong>官网</strong></a> ｜ <a href="#安装">🚀 <strong>安装</strong></a> ｜ <a href="https://www.lifedever.com">💖 <strong>赞助</strong></a>
 </p>
 
 <p align="center">

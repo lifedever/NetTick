@@ -5,10 +5,12 @@ import UserNotifications
 enum AppLinks {
     /// 赞助页（根域名就是赞助页，`/sponsor/` 也跳到这里）
     static let sponsor = URL(string: "https://www.lifedever.com")!
+    /// 官网：仓库的 docs/，GitHub Pages 发布
+    static let website = URL(string: "https://www.lifedever.com/NetTick/")!
 }
 
 // 设置拆成侧栏里的五页：通用 / 菜单栏 / 通知 / 数据 / 关于。
-// 每页都是系统原生的分组表单（和系统设置一个样子）；关于页居中排，放版本、检查更新、赞助支持。
+// 每页都是系统原生的分组表单（和系统设置一个样子）；关于页居中排，放版本、检查更新、官网、赞助支持。
 // 表单别限宽：限了右边留一大块白，连工具栏分隔线都断在那儿。
 
 // MARK: - 通用
@@ -372,6 +374,9 @@ struct AboutView: View {
                 } else {
                     Button("检查更新") { updates.check(userInitiated: true) }
                         .disabled(updates.status == .checking || updates.isDownloading)
+                }
+                Button { NSWorkspace.shared.open(AppLinks.website) } label: {
+                    Label("官网", systemImage: "globe")
                 }
                 Button { NSWorkspace.shared.open(AppLinks.sponsor) } label: {
                     Label {
